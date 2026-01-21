@@ -1,0 +1,51 @@
+// 文件路径: prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. 交易记录 (日常消费 & 存钱)
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  amount      Float
+  category    String
+  type        String   // EXPENSE | INCOME
+  isFixed     Boolean  @default(false)
+  description String?
+  date        DateTime @default(now())
+}
+
+// 2. 存钱目标 (小鹅)
+model Goal {
+  id            Int      @id @default(autoincrement())
+  name          String
+  targetAmount  Float
+  currentAmount Float    @default(0)
+  gooseType     String
+  deadline      DateTime?
+}
+
+// 3. 固定支出 (新: 房贷、车贷等) - 只录一次，月月显示
+model FixedExpense {
+  id              Int     @id @default(autoincrement())
+  title           String  // 贷款类型 (如: 房贷)
+  bank            String  // 银行
+  amount          Float   // 每月金额
+  dayOfMonth      Int     // 每月几号还款 (1-31)
+  remainingMonths Int     // 剩余期数
+}
+
+// 4. 信用卡账单 (新: 手动录入本月账单)
+model CreditCardBill {
+  id        Int      @id @default(autoincrement())
+  bank      String   // 银行
+  amount    Float    // 应还金额
+  dueDate   DateTime // 还款日期
+  isPaid    Boolean  @default(false) // 是否已还
+}
